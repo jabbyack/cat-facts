@@ -1,3 +1,82 @@
-<h1>Random Cat Facts</h1>
-<p id="cat-fact">Click the button below to view a random cat fact!</p>
-<button id="show-fact">Show a new fact</button>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Cat Fact</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background-color: transparent;
+      color: #37352f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #f7f6f3;
+      border: 1px solid #e9e9e7;
+      border-radius: 8px;
+      padding: 16px 20px;
+      max-width: 500px;
+      width: 100%;
+    }
+    .header {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #787774;
+      margin-bottom: 8px;
+    }
+    .fact {
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 0;
+    }
+    /* Dark mode support for Notion */
+    @media (prefers-color-scheme: dark) {
+      body { color: #ffffffcf; }
+      .card { background: #202020; border-color: #2f2f2f; }
+      .header { color: #9b9b9b; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">🐱 Daily Cat Fact</div>
+    <p class="fact" id="fact-text">Loading today's fact...</p>
+  </div>
+
+  <script>
+    async function loadDailyFact() {
+      const today = new Date().toDateString();
+      const savedDate = localStorage.getItem('catFactDate');
+      const savedFact = localStorage.getItem('catFactText');
+      const factElement = document.getElementById('fact-text');
+
+      if (savedDate === today && savedFact) {
+        factElement.textContent = savedFact;
+        return;
+      }
+
+      try {
+        const response = await fetch('https://catfact.ninja');
+        const data = await response.json();
+        localStorage.setItem('catFactDate', today);
+        localStorage.setItem('catFactText', data.fact);
+        factElement.textContent = data.fact;
+      } catch (error) {
+        factElement.textContent = "Cats sleep 70% of their lives. (Offline fallback)";
+      }
+    }
+
+    loadDailyFact();
+  </script>
+</body>
+</html>
+
